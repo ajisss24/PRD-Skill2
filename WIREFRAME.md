@@ -2,58 +2,58 @@
 ## Fitur: Ulasan Relevan – Tokopedia
 **Mata Kuliah:** Rekayasa Interaksi (UX)  
 **Tugas:** Worksheet 12 – Wireframe and Prototype  
-**Persona Pengguna:** Muhammad Alfarizi Hardiansyah (21 tahun, Mahasiswa)  
+**Produk Acuan:** Headphone Wireless Bluetooth (`Rp249.000` • `Audio Store`)  
+**Persona Pengguna:** Muhammad Alfarizi Hardiansyah (21 tahun, Mahasiswa) / Pembeli Tokopedia  
 
 ---
 
-## 📌 Ringkasan 5 Layar Wireframe Terhubung
+## 📌 Ringkasan 5 Layar Wireframe & Error State
 
-Rancangan wireframe ini menerjemahkan kebutuhan pengguna dan *User Flow* evaluasi produk menjadi antarmuka struktural (*low-fidelity*) yang menghubungkan minimal 5 layar:
+Rancangan wireframe ini menerjemahkan kebutuhan pengguna dalam `UX-SPEC.md`, `DESIGN-SYSTEM.md`, `INTERACTION-SPEC.md`, dan `ACCEPTANCE-CRITERIA.md` menjadi antarmuka struktural (*low-fidelity*) yang menghubungkan 5 layar utama serta *Error State Modal* (`AC-026`):
 
 ```mermaid
 flowchart LR
-    L1["Layar 1: PDP Tokopedia (Entry Point)"] -->|Klik Banner Ulasan Relevan| L2["Layar 2: Evaluasi & Ringkasan Pros/Cons (FR-03)"]
-    L2 -->|Pilih Chip Aspek| L3["Layar 3: Filter Aspek Aktif (FR-01, FR-02)"]
-    L3 -->|Aktifkan Filter Foto| L4["Layar 4: Filter Foto & Modal Lightbox (FR-05)"]
-    L4 -->|Pilih Tab Keluhan / Uji Filter| L5["Layar 5: Keluhan Umum (FR-04) & Empty State (AC-08)"]
-    L5 -->|Reset / Kembali| L1
+    L1["1. Detail Produk (pdp / PAGE-01)"] -->|Klik Lihat Ulasan Relevan| L2["2. Ringkasan Ulasan (PAGE-02)"]
+    L2 -->|Pilih Chip Aspek| L3["3. Filter Aspek (PAGE-04)"]
+    L3 -->|Aktifkan Dengan Foto & Klik Foto| L4["4. Filter Foto & Modal Preview (PAGE-05)"]
+    L4 -->|Kombinasi Pengiriman + Dengan Foto| L5["5. Keluhan & Empty State (AC-012, AC-025)"]
+    L5 -->|Klik Tampilkan Semua Ulasan / Kembali| L1
+    L2 -.->|Klik Uji Error / Gambar Gagal| ERR["Error State Modal & Fallback onError (AC-026)"]
+    ERR -.->|Klik Coba Lagi| L2
 ```
 
 ---
 
 ## 📐 Blueprint Struktur Informasi & Komponen Per Layar
 
-### 1. LAYAR 1 – Product Detail Page (PDP) Tokopedia
-*Tujuan Layar:* Memberikan informasi dasar produk dan menyediakan pintu masuk (*entry point*) yang jelas menuju fitur Ulasan Relevan.
+### 1. LAYAR 1 – Detail Produk (`pdp` / `PAGE-01`, `AC-001`)
+*Tujuan Layar:* Menyajikan informasi dasar produk dan menyediakan pintu masuk (*entry point*) yang jelas menuju fitur Ulasan Relevan.
 
 ```text
 +-------------------------------------------------------+
-| [<]  [ Search: TWS ANC Bluetooth... ]     [Bell] [Cart]|
+| [tokopedia]  [ Search: Headphone Wireless Bluetooth ] |
+|                                          [Bell] [Cart]|
 +-------------------------------------------------------+
-|  Dikirim ke: Kost Mahasiswa Alfarizi, Jakarta Selatan |
+| [Detail Produk]   [Ulasan (1250)]                     |
 +-------------------------------------------------------+
 |                                                       |
 |              [  AREA FOTO PRODUK  ]                   |
-|                   [ X - Box ]                         |
-|                                                       |
-|                                         1/3 Foto  [♥] |
+|                     [  ✕  ]                           |
+|            [ WIREFRAME: FOTO PRODUK ]                 |
+|      Headphone Wireless Bluetooth • Placeholder       |
+|                                            1 / 3 Foto |
 +-------------------------------------------------------+
-| [Official Store] Jakarta Pusat                        |
-| SoundPulse ANC Pro Wireless Earbuds - Hi-Res Audio    |
-| Rp 489.000  (Rp 750.000) [-35%]                       |
-| ★ 4.8 | 2.890 Terjual | 98% Pembeli Puas              |
-+-------------------------------------------------------+
-| Varian Warna: [ Midnight Black ] [ Frost White ]      |
+| [Official Store] Toko: Audio Store (Jakarta Pusat)    |
+| Headphone Wireless Bluetooth                          |
+| Rp249.000                                             |
+| ★ 4.8 • 1250 Ulasan                                   |
 +-------------------------------------------------------+
 | ===================================================== |
-| [✦ FITUR BARU: ULASAN RELEVAN TOKOPEDIA]              |
-| Evaluasi kualitas & fungsi produk lebih cepat!        |
-| [✓ Ringkasan Kelebihan/Kekurangan] [✓ Filter Aspek]   |
-| [ >>> TOMBOL CTA: Buka Ulasan Relevan & Rangkuman <<<]|
+| [💬] [FITUR ULASAN RELEVAN]                           |
+| Ulasan Relevan & Ringkasan                            |
+| Temukan ulasan berdasarkan aspek dan ringkasan...     |
+| [ >>> Lihat Ulasan Relevan (5 Ulasan Terverifikasi) ] |
 | ===================================================== |
-+-------------------------------------------------------+
-| Ulasan Pembeli (1.248)                   Lihat Semua >|
-| [★ 4.8 / 5.0] [===== Progress Bar Rating =====]       |
 +-------------------------------------------------------+
 | [ + Keranjang ]                [ Beli Langsung ]      |
 +-------------------------------------------------------+
@@ -61,130 +61,121 @@ flowchart LR
 
 ---
 
-### 2. LAYAR 2 – Layar Evaluasi & Ringkasan Pros/Cons (FR-03)
-*Tujuan Layar:* Menyajikan sintesis ringkasan kelebihan (*pros*) dan kekurangan (*cons*) secara transparan dari 1.248 ulasan pembeli tanpa bias.
+### 2. LAYAR 2 – Ringkasan Ulasan (`reviews_summary` / `PAGE-02`, `AC-002`, `AC-009`)
+*Tujuan Layar:* Menampilkan rating keseluruhan, ringkasan 3 kelompok utama (`Kelebihan`, `Kekurangan`, `Keluhan Umum`), kontrol filter, dan daftar ulasan asli (`5 mock reviews`).
 
 ```text
 +-------------------------------------------------------+
-| [< Kembali]  Detail Produk / Ulasan Relevan           |
+| [< Kembali]  [ Search: Headphone Wireless Bluetooth ] |
 +-------------------------------------------------------+
-| [Daftar Ulasan]  [*Ringkasan Pros/Cons]  [Keluhan]    |
+| [Detail Produk]   [*Ulasan (1250)*]                   |
 +-------------------------------------------------------+
-| [✦] RINGKASAN CERDAS ULASAN (FR-03)                   |
-| Otomatis dirangkum dari 1.248 ulasan terverifikasi    |
-|                                                       |
-| +---------------------------------------------------+ |
-| | [✓] KELEBIHAN UTAMA PRODUK                        | |
-| | - Suara Jernih & Bass Solid  [92% Puas]           | |
-| |   Aspek: Kualitas  | [Lihat ulasan sumber >]      | |
-| | - Baterai Awet 7+ Jam        [88% Puas]           | |
-| |   Aspek: Fungsi    | [Lihat ulasan sumber >]      | |
-| +---------------------------------------------------+ |
-|                                                       |
-| +---------------------------------------------------+ |
-| | [!] PERLU DIPERTIMBANGKAN (KEKURANGAN)            | |
-| | - ANC Kurang Kedap di Keramaian  [17% ulasan]     | |
-| |   Aspek: Fungsi    | [Lihat ulasan sumber >]      | |
-| | - Kabel Charger Bawaan Pendek    [14% ulasan]     | |
-| |   Aspek: Kesesuaian| [Lihat ulasan sumber >]      | |
-| +---------------------------------------------------+ |
+| Ulasan Pembeli                           4.8 ★★★★★    |
+| Berdasarkan 1250 ulasan keseluruhan                   |
 +-------------------------------------------------------+
-| Filter: [ Semua ] [ Kualitas ] [ Fungsi ] ...         |
-| [ ( ) Hanya Ulasan dengan Foto ]                      |
+| RINGKASAN ULASAN (KELEBIHAN, KEKURANGAN, KELUHAN UMUM)|
+| +---------------+ +---------------+ +---------------+ |
+| | [✓] Kelebihan | | [-] Kekurangan| | [!] Keluhan   | |
+| | • Suara cukup | | • Mikrofon    | |   Umum        | |
+| |   jernih      | |   kurang      | | • Koneksi BT  | |
+| | • Baterai     | |   optimal     | |   terputus    | |
+| |   cukup awet  | | • Koneksi     | | • Mikrofon    | |
+| | • Desain      | |   terputus    | |   kurang jelas| |
+| |   nyaman      | | • Material    | |   saat call   | |
+| +---------------+ +---------------+ +---------------+ |
 +-------------------------------------------------------+
-| [Daftar Ulasan Asli Pembeli...]                       |
+| Filter Aspek Produk:                                  |
+| [*Semua*] [Kualitas] [Fungsi] [Kesesuaian...] [Peng..]|
+| [ ] Dengan Foto                       Hasil: 5 ulasan |
++-------------------------------------------------------+
+| [Daftar 5 Ulasan Simulasi: Andi, Siti, Budi, Rina...] |
 +-------------------------------------------------------+
 ```
 
 ---
 
-### 3. LAYAR 3 – Filter Aspek Ulasan Aktif (FR-01, FR-02)
-*Tujuan Layar:* Mempersempit ulasan hanya pada dimensi produk yang ingin dievaluasi pengguna.
+### 3. LAYAR 3 – Filter Aspek (`aspect_filter` / `PAGE-04`, `AC-003` s/d `AC-005`)
+*Tujuan Layar:* Mempersempit ulasan pada satu aspek produk yang dipilih dengan feedback visual aktif dan tombol reset (`AC-013`).
 
 ```text
 +-------------------------------------------------------+
-| Filter Aspek Produk (FR-01):          [Reset Filter ↺]|
+| Filter Aspek Produk:            [Reset Filter AC-013] |
 +-------------------------------------------------------+
-| [Semua] [ *KUALITAS (742)* ] [Fungsi] [Kesesuaian] ...|
+| [Semua] [*Kualitas*] [Fungsi] [Kesesuaian...] [Peng.] |
 +-------------------------------------------------------+
-| [ ( ) Hanya Ulasan dengan Foto ]  Menampilkan: 742 uls|
+| [ ] Dengan Foto                       Hasil: 1 ulasan |
 +-------------------------------------------------------+
 | +---------------------------------------------------+ |
-| | [Avatar] Budi Santoso [✓ Terverifikasi]    ★★★★★  | |
-| | 12 Nov 2026 • Varian: Midnight Black              | |
-| | [Aspek: Kualitas] [Aspek: Fungsi]                 | |
-| | "Sangat puas dengan suaranya! Bass-nya empuk dan  | |
-| | vokal sangat detail. Desainnya elegan & kokoh..." | |
-| | [👍 Membantu (42)]                    [ Laporkan ]| |
-| +---------------------------------------------------+ |
-| +---------------------------------------------------+ |
-| | [Avatar] Alfarizi [✓ Terverifikasi]        ★★★★☆  | |
-| | 08 Nov 2026 • Varian: Midnight Black              | |
-| | [Aspek: Kualitas]                                 | |
-| | "Build quality juara untuk harga 400 ribuan..."   | |
+| | [USR] Andi                                 ★★★★★  | |
+| |       12 Nov 2026                                 | |
+| | (Aspek: Kualitas)                                 | |
+| | "Kualitas suara cukup jernih dan nyaman digunakan | |
+| |  untuk mendengarkan musik."                       | |
+| | [ ✕ Foto ]                                        | |
 | +---------------------------------------------------+ |
 +-------------------------------------------------------+
 ```
 
 ---
 
-### 4. LAYAR 4 – Filter Foto & Modal Lightbox (FR-05)
-*Tujuan Layar:* Membantu pengguna membandingkan kondisi riil fisik barang kiriman dengan foto etalase toko.
+### 4. LAYAR 4 – Filter Foto & Modal Preview (`photo_filter` / `PAGE-03` & `PAGE-05`, `AC-006`, `AC-011`)
+*Tujuan Layar:* Menyaring hanya ulasan yang menyertakan foto (`Andi`, `Budi`, `Dimas`) dan menyediakan modal zoom preview dengan penutupan via tombol atau keyboard `Escape` (`AC-023`).
 
 ```text
 +-------------------------------------------------------+
-| Filter: [Semua] [Kualitas] ...                        |
-| [ [✓] HANYA ULASAN DENGAN FOTO (ACTIVE) ]             |
+| Filter Aspek Produk:            [Reset Filter AC-013] |
+| [*Semua*] [Kualitas] [Fungsi] [Kesesuaian...] [Peng.] |
+| [✓] Dengan Foto                       Hasil: 3 ulasan |
 +-------------------------------------------------------+
-| Galeri Foto Pembeli:                                  |
-| [Foto 1: Box]  [Foto 2: Case]  [Foto 3: Unit]         |
-+-------------------------------------------------------+
+| [Kartu Ulasan Andi / Budi / Dimas dengan Thumbnail]   |
 |                                                       |
 |   =================================================   |
-|   || MODAL LIGHTBOX FOTO PEMBELI (POP-UP ZOOM)   ||   |
+|   || Foto Ulasan dari Dimas                  [X] ||   |
 |   ||---------------------------------------------||   |
-|   || Foto Pembeli: Budi Santoso              [X] ||   |
-|   ||                                             ||   |
 |   ||           +---------------------+           ||   |
-|   ||           |                     |           ||   |
-|   ||           |  PREVIEW FOTO BESAR |           ||   |
-|   ||           |      [ X - Box ]    |           ||   |
+|   ||           |          ✕          |           ||   |
+|   ||           | [ PREVIEW FOTO      |           ||   |
+|   ||           |   RESOLUSI PENUH ]  |           ||   |
 |   ||           +---------------------+           ||   |
-|   ||                                             ||   |
-|   || Keterangan: "Tampilan fisik boks & earbuds" ||   |
-|   || "Sesuai banget sama deskripsi toko..."      ||   |
-|   || [ >>> Tutup Foto <<< ]                      ||   |
+|   || "Mikrofon kurang jelas ketika digunakan     ||   |
+|   ||  untuk panggilan telepon."                  ||   |
+|   || [ >>> Tutup Preview <<< ]                   ||   |
 |   =================================================   |
-|                                                       |
 +-------------------------------------------------------+
 ```
 
 ---
 
-### 5. LAYAR 5 – Keluhan Umum (FR-04) & Penanganan Empty State (AC-08)
-*Tujuan Layar:* Memetakan keluhan berulang agar pembeli dapat mengukur toleransi risiko dan menyediakan penanganan kosong yang ramah.
+### 5. LAYAR 5 – Keluhan, Empty State (`AC-012`, `AC-025`) & Error State (`AC-026`)
+*Tujuan Layar:* Menampilkan *Empty State* ramah pengguna ketika kombinasi filter tidak memiliki hasil (mis. `Pengiriman` + `Dengan Foto`), serta menyediakan penanganan **Error State Modal** dan fallback gambar `onError`.
 
 ```text
 +-------------------------------------------------------+
-| [Daftar Ulasan]  [Ringkasan]  [*KELUHAN UMUM (3)*]    |
+| [Kartu Ringkasan Keluhan Umum tetap tampil di atas]   |
 +-------------------------------------------------------+
-| [!] IDENTIFIKASI KELUHAN BERULANG (FR-04)             |
-|                                                       |
-| +---------------------------------------------------+ |
-| | [RINGAN]                                          | |
-| | Kabel Charger Bawaan Terlalu Pendek  [18 Pembeli] | |
-| | Dampak: Harus menaruh boks dekat sumber listrik.  | |
-| | 💡 Solusi: Gunakan kabel Type-C ponsel standar.   | |
-| | [Periksa ulasan asli pembeli terkait (BR-08) >]   | |
-| +---------------------------------------------------+ |
-|                                                       |
-| [ Tombol: Uji Kondisi Sistem Tanpa Hasil (AC-08) ]    |
-|                                                       |
-| ===================================================== |
-| [ 🔍 KONDISI FILTER KOSONG (EMPTY STATE) ]            |
-| "Ulasan Tidak Ditemukan"                              |
-| Tidak ada ulasan yang cocok dengan kriteria filter.   |
-| [ >>> Hapus Filter & Tampilkan Semua <<< ]            |
-| ===================================================== |
+| Filter Aspek Produk:            [Reset Filter AC-013] |
+| [Semua] [Kualitas] [Fungsi] [Kesesuaian] [*Pengiriman*]
+| [✓] Dengan Foto                       Hasil: 0 ulasan |
 +-------------------------------------------------------+
+| +---------------------------------------------------+ |
+| |                      ( 🔍 )                       | |
+| |             Tidak ada ulasan ditemukan.           | |
+| |  Coba ubah pilihan aspek atau nonaktifkan filter  | |
+| |       foto untuk melihat ulasan lainnya.          | |
+| |          [ >>> Tampilkan Semua Ulasan <<< ]       | |
+| +---------------------------------------------------+ |
++-------------------------------------------------------+
+
+   ===================================================
+   || [!] Gagal Memuat Data Ulasan              [X] ||
+   ||-----------------------------------------------||
+   || Terjadi kendala sementara saat memuat gambar  ||
+   || atau pembaruan daftar ulasan produk           ||
+   || Headphone Wireless Bluetooth.                 ||
+   ||                                               ||
+   || [Status filter & info produk tetap aman.]     ||
+   || [ ] Simulasikan Gambar Gagal Dimuat (AC-026)  ||
+   ||                                               ||
+   || [   Tutup   ]        [ ↻  Coba Lagi  ]        ||
+   ===================================================
 ```

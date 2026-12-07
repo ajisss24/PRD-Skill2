@@ -1,53 +1,51 @@
-# Prototipe Tokopedia: Fitur Ulasan Relevan (Eksperimen B - UX-Driven: PRD + 6 Spesifikasi UX)
+# Prototipe Tokopedia: Fitur Ulasan Relevan (Eksperimen B - UX-Driven: PRD + UX Skill)
 
 > **Mata Kuliah:** Rekayasa Interaksi (UX) – Kelas C  
 > **Tugas:** Worksheet 12 – Wireframe and Prototype (Merancang Tampilan dan Prototipe)  
-> **Metode Pengembangan:** Eksperimen B (UX-Driven: Konstruksi Terpandu dengan Konteks Lengkap)  
+> **Metode Pengembangan:** Eksperimen B (UX-Driven: Konstruksi Terpandu dengan Spesifikasi UX Resmi)  
 > **Repository GitHub:** [https://github.com/ajisss24/PRD-Skill2.git](https://github.com/ajisss24/PRD-Skill2.git)  
 > **Live Demo Publik:** [https://ajisss24.github.io/PRD-Skill2/](https://ajisss24.github.io/PRD-Skill2/)  
 
 ---
 
 ## 🌟 Tentang Eksperimen B (UX-Driven)
-Berbeda dengan Eksperimen A (Baseline) yang hanya berpatokan pada PRD terbatas, **Eksperimen B** dibangun menggunakan pendekatan **UX-Driven menyeluruh** yang dipandu oleh **6 Dokumen Spesifikasi UX Lengkap**:
+Berbeda dengan Eksperimen A (Baseline) yang hanya berpatokan pada PRD awal, **Eksperimen B** dibangun menggunakan pendekatan **UX-Driven menyeluruh** yang dipandu oleh dokumen spesifikasi berikut:
 
 | No | Dokumen Spesifikasi | Fokus & Peran UX | Tautan Berkas |
 |---|---|---|---|
-| 1 | **`PRD.md`** | Persyaratan produk v2.0 yang diselaraskan dengan metrik UX | [Lihat PRD.md](./PRD.md) |
-| 2 | **`UX-SPEC.md`** | Analisis Persona (Alfarizi), Mental Model, IA, dan Cognitive Load | [Lihat UX-SPEC.md](./UX-SPEC.md) |
-| 3 | **`DESIGN-SYS.md`** | Tokopedia Design System (Tokopedia Green `#00AA5B`, 8pt Grid, Tokens) | [Lihat DESIGN-SYS.md](./DESIGN-SYS.md) |
-| 4 | **`INTERACTION.md`** | Interaksi mikro, animasi transisi, feedback sentuh, & state model | [Lihat INTERACTION.md](./INTERACTION.md) |
-| 5 | **`ACCEPTANCE.md`** | Matriks pengujian penerimaan AC-01 s/d AC-10 & protokol uji SUS ($\ge 70$) | [Lihat ACCEPTANCE.md](./ACCEPTANCE.md) |
-| 6 | **`AGENTS.md`** | Panduan konstruksi sistem agen AI berbasis 10 Heuristik Nielsen | [Lihat AGENTS.md](./AGENTS.md) |
+| 1 | **`PRD.md`** | Kebutuhan produk, user problem, dan ruang lingkup fitur | [Lihat PRD.md](./PRD.md) |
+| 2 | **`UX-SPEC.md`** | Sitemap, IA, skenario pengguna, dan spesifikasi 5 halaman (`PAGE-01`–`PAGE-05`) | [Lihat UX-SPEC.md](./UX-SPEC.md) |
+| 3 | **`DESIGN-SYSTEM.md`** | Warna (`#03AC0E`), tipografi, spacing, komponen, dan design tokens | [Lihat DESIGN-SYSTEM.md](./DESIGN-SYSTEM.md) |
+| 4 | **`INTERACTION-SPEC.md`** | Perilaku filter aspek/foto (logika `AND`), reset, preview, & fallback gambar | [Lihat INTERACTION-SPEC.md](./INTERACTION-SPEC.md) |
+| 5 | **`ACCEPTANCE-CRITERIA.md`** | Matriks uji penerimaan `AC-001` s/d `AC-026` & validasi 5 mock review | [Lihat ACCEPTANCE-CRITERIA.md](./ACCEPTANCE-CRITERIA.md) |
+| 6 | **`AGENTS.md`** | Aturan implementasi mock data (`Headphone Wireless Bluetooth`) & filter `AND` | [Lihat AGENTS.md](./AGENTS.md) |
+| 7 | **`WIREFRAME.md`** | Blueprint struktur informasi Lo-Fi untuk 5 layar & Error State | [Lihat WIREFRAME.md](./WIREFRAME.md) |
 
 ---
 
-## 📱 Alur Interaksi 5 Layar Terhubung (Worksheet 12)
-Aplikasi prototipe ini mencakup minimal 5 layar yang terintegrasi secara mulus:
+## 📱 Alur Interaksi 5 Layar & Error Handling (Worksheet 12)
+Prototipe menampilkan produk **Headphone Wireless Bluetooth** (`Rp249.000`, rating `4.8`, `1.250` ulasan, toko **Audio Store**) dengan 5 skenario layar terhubung:
 
-1. **Layar 1 – Product Detail Page (PDP) Tokopedia:**
-   - Showcase produk *SoundPulse ANC Pro*, rating 4.8 bintang (1.248 ulasan), dan varian interaktif.
-   - Banner prominen *Ulasan Relevan* dengan CTA langsung menuju evaluasi ulasan terstruktur.
-2. **Layar 2 – Ringkasan Cerdas Pros/Cons (FR-03):**
-   - Sintesis ulasan positif (Pros: Suara, Baterai, Kenyamanan, Pengiriman) dan ulasan yang perlu diperhatikan (Cons: ANC keramaian, kabel charger).
-   - Menampilkan persentase kepuasan serta rujukan ulasan sumber (*traceability*).
-3. **Layar 3 – Filter Aspek Ulasan Dinamis (FR-01, FR-02):**
-   - Filter chip horizontal (*Kualitas, Fungsi, Kesesuaian, Pengiriman*) dengan feedback visual instan dan tombol reset filter.
-4. **Layar 4 – Filter Ulasan Berfoto & Modal Lightbox (FR-05):**
-   - Menyaring hanya ulasan yang memiliki foto barang asli dari pembeli.
-   - Klik thumbnail membuka pop-up modal lightbox zoom untuk verifikasi kondisi fisik.
-5. **Layar 5 – Keluhan Umum (FR-04) & Penanganan Empty State (AC-08):**
-   - Identifikasi masalah berulang dengan badge keparahan dan tips solusi resmi.
-   - Fitur simulasi *Empty State* ketika kombinasi filter menghasilkan nol ulasan, dilengkapi tombol *Error Recovery*.
+1. **Layar 1 – Detail Produk (`pdp` / `PAGE-01`):**
+   - Showcase produk *Headphone Wireless Bluetooth*, harga `Rp249.000`, rating `4.8` (`1.250` ulasan), badge Official Store **Audio Store**, serta banner **Ulasan Relevan & Ringkasan** dengan CTA `"Lihat Ulasan Relevan (5 Ulasan Terverifikasi)"`.
+2. **Layar 2 – Ringkasan Ulasan (`reviews_summary` / `PAGE-02`):**
+   - Overview rating `4.8` dan 3 kartu ringkasan: **Kelebihan**, **Kekurangan**, dan **Keluhan Umum**, disertai daftar 5 ulasan simulasi (`Andi`, `Siti`, `Budi`, `Rina`, `Dimas`).
+3. **Layar 3 – Filter Aspek (`aspect_filter` / `PAGE-04`):**
+   - Filter chip aspek (`Semua`, `Kualitas`, `Fungsi`, `Kesesuaian dengan Deskripsi`, `Pengiriman`) dengan *active state* visual, counter hasil instan, dan tombol `"Reset Filter (AC-013)"`.
+4. **Layar 4 – Filter Foto & Modal Preview (`photo_filter` / `PAGE-03` & `PAGE-05`):**
+   - Checkbox `"Dengan Foto"` yang menggunakan logika kombinasi `AND` terhadap aspek aktif.
+   - Klik thumbnail foto membuka **Modal Preview Foto** yang dapat ditutup lewat tombol `"Tutup Preview"`, ikon `X`, klik backdrop, maupun tombol `Escape` (`AC-023`).
+5. **Layar 5 – Keluhan, Empty State (`AC-012`, `AC-025`) & Error State (`AC-026`):**
+   - Kombinasi filter `Pengiriman` + `Dengan Foto` menghasilkan `0` ulasan dan memicu **Empty State** (`"Tidak ada ulasan ditemukan."`) beserta tombol pemulihan `"Tampilkan Semua Ulasan"`.
+   - Tersedia tombol **`⚠️ Uji Error`** di panel atas untuk menampilkan **Error State Modal** (`"Gagal Memuat Data Ulasan"`) dengan CTA **`Coba Lagi`** serta simulasi fallback placeholder gambar `onError` (`AC-026`) pada seluruh elemen foto dan avatar.
 
 ---
 
-## 📐 Fitur Mode Wireframe Lo-Fi (Hitam Putih / Grayscale)
-Pada bagian atas navigasi prototipe, tersedia tombol **`📐 Wireframe Lo-Fi (B&W)`**:
-- Mengubah seluruh antarmuka ke palet grayscale hitam-putih murni tanpa warna brand.
-- Mengganti seluruh media foto dengan kotak placeholder blueprint bergaris putus-putus (`✕`).
-- Sangat praktis untuk di-*screenshot* dan dilampirkan pada laporan tugas **Worksheet 12**.
-- Dokumentasi struktur lengkap tersedia di file [WIREFRAME.md](./WIREFRAME.md).
+## 📐 Fitur Mode Wireframe Lo-Fi (Hitam Putih / Grayscale) & Viewport
+Pada control bar di bagian atas prototipe tersedia:
+- **`✨ Prototipe Hi-Fi`** / **`📐 Wireframe Lo-Fi (B&W)`**: mengubah seluruh antarmuka (termasuk modal preview & error modal) ke mode grayscale dengan kotak placeholder blueprint (`✕`).
+- **`Mobile` / `Desktop`**: menguji tampilan responsif smartphone (`max-w-[430px]`) dan desktop (`max-w-4xl`).
+- **`⚠️ Uji Error`**: memicu Error State Modal dan pengujian fallback gambar `onError` (`AC-026`).
 
 ---
 

@@ -24,8 +24,45 @@ import {
   Smartphone,
   Monitor,
   ExternalLink,
-  MessageSquare
+  MessageSquare,
+  ImageOff,
+  RefreshCw,
+  AlertTriangle
 } from 'lucide-react';
+
+function FallbackImage({
+  src,
+  alt,
+  className,
+  mode,
+  wireframeFallback,
+  errorFallback,
+  forceError = false,
+  retryKey = 0
+}) {
+  const [hasError, setHasError] = useState(false);
+
+  useEffect(() => {
+    setHasError(false);
+  }, [src, retryKey]);
+
+  if (mode === 'wireframe') {
+    return wireframeFallback;
+  }
+
+  if (!src || hasError || forceError) {
+    return errorFallback;
+  }
+
+  return (
+    <img
+      src={src}
+      alt={alt}
+      className={className}
+      onError={() => setHasError(true)}
+    />
+  );
+}
 
 export default function App() {
   // Navigation & Screen States
@@ -39,17 +76,35 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('ulasan'); // 'detail' | 'spesifikasi' | 'ulasan'
   const [viewMode, setViewMode] = useState('mobile'); // 'mobile' | 'desktop'
   const [mode, setMode] = useState('prototype'); // 'prototype' | 'wireframe'
+  const [showErrorModal, setShowErrorModal] = useState(false);
+  const [isRetryingError, setIsRetryingError] = useState(false);
+  const [simulateImageError, setSimulateImageError] = useState(false);
+  const [imageRetryKey, setImageRetryKey] = useState(0);
 
-  // Keyboard accessibility: Escape key closes photo preview (AC-023)
+  // Keyboard accessibility: Escape key closes active modal (AC-023)
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape' && selectedPhotoPreview) {
-        setSelectedPhotoPreview(null);
+      if (e.key === 'Escape') {
+        if (showErrorModal && !isRetryingError) {
+          setShowErrorModal(false);
+        } else if (selectedPhotoPreview) {
+          setSelectedPhotoPreview(null);
+        }
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedPhotoPreview]);
+  }, [selectedPhotoPreview, showErrorModal, isRetryingError]);
+
+  const handleRetryError = () => {
+    setIsRetryingError(true);
+    setTimeout(() => {
+      setSimulateImageError(false);
+      setImageRetryKey((prev) => prev + 1);
+      setIsRetryingError(false);
+      setShowErrorModal(false);
+    }, 350);
+  };
 
   // Combined Filter Logic: Sesuai INTERACTION-SPEC.md Bab 7 & 13 (Logika AND)
   const filteredReviews = mockReviews.filter((review) => {
@@ -179,25 +234,40 @@ export default function App() {
             </button>
           </div>
 
-          {/* Device Viewport Toggle (AC-015: Desktop & Mobile) */}
-          <div className="flex items-center gap-1 bg-black/20 p-0.5 rounded-lg">
+          {/* Device Viewport Toggle & Error Simulation (AC-015, AC-026) */}
+          <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1 bg-black/20 p-0.5 rounded-lg">
+              <button
+                onClick={() => setViewMode('mobile')}
+                className={`flex items-center gap-1 px-2 py-1 rounded text-xs transition ${
+                  viewMode === 'mobile' ? 'bg-white text-gray-900 font-bold' : 'text-white/80'
+                }`}
+                title="Tampilan Smartphone (390px)"
+              >
+                <Smartphone className="w-3.5 h-3.5" /> Mobile
+              </button>
+              <button
+                onClick={() => setViewMode('desktop')}
+                className={`flex items-center gap-1 px-2 py-1 rounded text-xs transition ${
+                  viewMode === 'desktop' ? 'bg-white text-gray-900 font-bold' : 'text-white/80'
+                }`}
+                title="Tampilan Desktop Penuh"
+              >
+                <Monitor className="w-3.5 h-3.5" /> Desktop
+              </button>
+            </div>
+
             <button
-              onClick={() => setViewMode('mobile')}
-              className={`flex items-center gap-1 px-2 py-1 rounded text-xs transition ${
-                viewMode === 'mobile' ? 'bg-white text-gray-900 font-bold' : 'text-white/80'
+              onClick={() => setShowErrorModal(true)}
+              className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold border transition ${
+                showErrorModal || simulateImageError
+                  ? 'bg-[#DC2626] border-white/40 text-white shadow-sm'
+                  : 'bg-black/25 border-white/20 text-white/90 hover:bg-black/35'
               }`}
-              title="Tampilan Smartphone (390px)"
+              title="Uji Error State Modal & Fallback Gambar (AC-026)"
             >
-              <Smartphone className="w-3.5 h-3.5" /> Mobile
-            </button>
-            <button
-              onClick={() => setViewMode('desktop')}
-              className={`flex items-center gap-1 px-2 py-1 rounded text-xs transition ${
-                viewMode === 'desktop' ? 'bg-white text-gray-900 font-bold' : 'text-white/80'
-              }`}
-              title="Tampilan Desktop Penuh"
-            >
-              <Monitor className="w-3.5 h-3.5" /> Desktop
+              <AlertTriangle className="w-3.5 h-3.5" />
+              <span>Uji Error</span>
             </button>
           </div>
         </div>
@@ -224,6 +294,25 @@ export default function App() {
           {mode === 'wireframe' && (
             <div className="bg-gray-900 text-white text-[10px] font-mono py-1 px-3 text-center uppercase tracking-widest border-b border-gray-700 flex items-center justify-center gap-2 select-none">
               <span>📐 LOW-FIDELITY WIREFRAME (GRAYSCALE STRUKTUR & INFORMASI)</span>
+            </div>
+          )}
+
+          {/* Banner status simulasi gambar gagal dimuat (AC-026) */}
+          {simulateImageError && (
+            <div className="bg-[#FEF2F2] border-b border-[#FECACA] text-[#991B1B] px-4 py-2 text-xs flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
+                <ImageOff className="w-4 h-4 shrink-0 text-[#DC2626]" />
+                <span>Simulasi gambar gagal dimuat aktif (AC-026).</span>
+              </div>
+              <button
+                onClick={() => {
+                  setSimulateImageError(false);
+                  setImageRetryKey((prev) => prev + 1);
+                }}
+                className="text-[11px] font-bold underline hover:text-[#7F1D1D] shrink-0"
+              >
+                Pulihkan
+              </button>
             </div>
           )}
 
@@ -300,23 +389,36 @@ export default function App() {
               <div className="pb-24">
                 {/* Product Image Showcase */}
                 <div className="relative bg-gray-100 aspect-square sm:aspect-[4/3] flex items-center justify-center overflow-hidden">
-                  {mode === 'wireframe' ? (
-                    <div className="w-full h-full bg-gray-100 border-2 border-dashed border-gray-400 flex flex-col items-center justify-center text-gray-600 font-mono p-4 text-center select-none">
-                      <div className="w-16 h-16 border-2 border-gray-400 flex items-center justify-center text-xl font-bold mb-2">
-                        ✕
+                  <FallbackImage
+                    src={productData.images[0]}
+                    alt={productData.name}
+                    className="w-full h-full object-cover"
+                    mode={mode}
+                    forceError={simulateImageError}
+                    retryKey={imageRetryKey}
+                    wireframeFallback={
+                      <div className="w-full h-full bg-gray-100 border-2 border-dashed border-gray-400 flex flex-col items-center justify-center text-gray-600 font-mono p-4 text-center select-none">
+                        <div className="w-16 h-16 border-2 border-gray-400 flex items-center justify-center text-xl font-bold mb-2">
+                          ✕
+                        </div>
+                        <span className="font-bold text-xs">[ WIREFRAME: FOTO PRODUK ]</span>
+                        <span className="text-[10px] text-gray-500 mt-0.5">
+                          Headphone Wireless Bluetooth • Placeholder
+                        </span>
                       </div>
-                      <span className="font-bold text-xs">[ WIREFRAME: FOTO PRODUK ]</span>
-                      <span className="text-[10px] text-gray-500 mt-0.5">
-                        Headphone Wireless Bluetooth • Placeholder
-                      </span>
-                    </div>
-                  ) : (
-                    <img
-                      src={productData.images[0]}
-                      alt={productData.name}
-                      className="w-full h-full object-cover"
-                    />
-                  )}
+                    }
+                    errorFallback={
+                      <div className="w-full h-full bg-[#F5F6F8] border border-dashed border-[#E5E7EB] flex flex-col items-center justify-center text-[#6D7588] p-4 text-center select-none">
+                        <ImageOff className="w-10 h-10 text-[#9AA0A6] mb-2" />
+                        <span className="font-semibold text-xs text-[#212121]">
+                          Foto produk gagal dimuat
+                        </span>
+                        <span className="text-[11px] text-[#6D7588] mt-0.5">
+                          Menampilkan placeholder aman (AC-026)
+                        </span>
+                      </div>
+                    }
+                  />
                   <div className="absolute bottom-3 right-3 bg-black/60 text-white text-[11px] px-2.5 py-1 rounded-full">
                     1 / {productData.images.length} Foto
                   </div>
@@ -571,17 +673,27 @@ export default function App() {
                       >
                         <div className="flex items-start justify-between">
                           <div className="flex items-center gap-2">
-                            {mode === 'wireframe' ? (
-                              <div className="w-8 h-8 rounded-full bg-gray-200 border border-gray-400 flex items-center justify-center text-[10px] font-mono text-gray-700 font-bold shrink-0">
-                                USR
-                              </div>
-                            ) : (
-                              <img
-                                src={rev.avatar}
-                                alt={rev.reviewer}
-                                className="w-8 h-8 rounded-full object-cover"
-                              />
-                            )}
+                            <FallbackImage
+                              src={rev.avatar}
+                              alt={rev.reviewer}
+                              className="w-8 h-8 rounded-full object-cover shrink-0"
+                              mode={mode}
+                              forceError={simulateImageError}
+                              retryKey={imageRetryKey}
+                              wireframeFallback={
+                                <div className="w-8 h-8 rounded-full bg-gray-200 border border-gray-400 flex items-center justify-center text-[10px] font-mono text-gray-700 font-bold shrink-0">
+                                  USR
+                                </div>
+                              }
+                              errorFallback={
+                                <div
+                                  className="w-8 h-8 rounded-full bg-[#E8F8E9] border border-[#03AC0E]/30 flex items-center justify-center text-[11px] font-bold text-[#008A0A] shrink-0"
+                                  title="Avatar tidak tersedia"
+                                >
+                                  {rev.reviewer.slice(0, 2).toUpperCase()}
+                                </div>
+                              }
+                            />
                             <div>
                               <strong className="text-xs font-bold text-[#212121] block">
                                 {rev.reviewer}
@@ -611,25 +723,33 @@ export default function App() {
                           {rev.content}
                         </p>
 
-                        {/* Review Photo Preview (AC-011) */}
+                        {/* Review Photo Preview (AC-011 & AC-026) */}
                         {rev.hasPhoto && rev.photoUrl && (
                           <div className="pt-1">
                             <div
                               onClick={() => setSelectedPhotoPreview(rev)}
                               className="w-20 h-20 rounded-lg overflow-hidden border border-[#E5E7EB] cursor-pointer relative group"
                             >
-                              {mode === 'wireframe' ? (
-                                <div className="w-full h-full bg-gray-100 border border-dashed border-gray-400 flex flex-col items-center justify-center text-[10px] font-mono text-gray-600">
-                                  <span>✕</span>
-                                  <span>Foto</span>
-                                </div>
-                              ) : (
-                                <img
-                                  src={rev.photoUrl}
-                                  alt="Foto Ulasan"
-                                  className="w-full h-full object-cover group-hover:scale-105 transition"
-                                />
-                              )}
+                              <FallbackImage
+                                src={rev.photoUrl}
+                                alt="Foto Ulasan"
+                                className="w-full h-full object-cover group-hover:scale-105 transition"
+                                mode={mode}
+                                forceError={simulateImageError}
+                                retryKey={imageRetryKey}
+                                wireframeFallback={
+                                  <div className="w-full h-full bg-gray-100 border border-dashed border-gray-400 flex flex-col items-center justify-center text-[10px] font-mono text-gray-600">
+                                    <span>✕</span>
+                                    <span>Foto</span>
+                                  </div>
+                                }
+                                errorFallback={
+                                  <div className="w-full h-full bg-[#F5F6F8] flex flex-col items-center justify-center text-[#6D7588] p-1 text-center">
+                                    <ImageOff className="w-4 h-4 text-[#9AA0A6] mb-0.5" />
+                                    <span className="text-[9px] leading-tight">Gagal muat</span>
+                                  </div>
+                                }
+                              />
                               <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white">
                                 <ExternalLink className="w-4 h-4" />
                               </div>
@@ -650,8 +770,22 @@ export default function App() {
       {/* MODAL PREVIEW FOTO (PAGE-05, AC-011, & AC-023 ESCAPE KEY)  */}
       {/* ======================================================== */}
       {selectedPhotoPreview && (
-        <div className="fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl max-w-[480px] w-full overflow-hidden shadow-2xl animate-in fade-in duration-150">
+        <div
+          onClick={() => setSelectedPhotoPreview(null)}
+          className="fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-xl max-w-[480px] w-full overflow-hidden shadow-2xl animate-in fade-in duration-150"
+            style={
+              mode === 'wireframe'
+                ? {
+                    filter: 'grayscale(100%) contrast(110%)',
+                    WebkitFilter: 'grayscale(100%) contrast(110%)'
+                  }
+                : {}
+            }
+          >
             <div className="p-4 border-b border-[#E5E7EB] flex items-center justify-between">
               <span className="text-xs font-bold text-[#212121]">
                 Foto Ulasan dari {selectedPhotoPreview.reviewer}
@@ -666,19 +800,32 @@ export default function App() {
             </div>
 
             <div className="bg-black flex items-center justify-center max-h-[360px] overflow-hidden">
-              {mode === 'wireframe' ? (
-                <div className="w-full h-64 bg-gray-800 border-2 border-dashed border-gray-600 flex flex-col items-center justify-center text-gray-400 font-mono text-center p-4">
-                  <span className="text-3xl font-bold mb-2">✕</span>
-                  <span className="text-sm">[ PREVIEW FOTO RESOLUSI PENUH ]</span>
-                  <span className="text-xs text-gray-500 mt-1">Wireframe Image Placeholder</span>
-                </div>
-              ) : (
-                <img
-                  src={selectedPhotoPreview.photoUrl}
-                  alt={selectedPhotoPreview.photoCaption || 'Foto ulasan'}
-                  className="max-h-[360px] w-auto object-contain"
-                />
-              )}
+              <FallbackImage
+                src={selectedPhotoPreview.photoUrl}
+                alt={selectedPhotoPreview.photoCaption || 'Foto ulasan'}
+                className="max-h-[360px] w-auto object-contain"
+                mode={mode}
+                forceError={simulateImageError}
+                retryKey={imageRetryKey}
+                wireframeFallback={
+                  <div className="w-full h-64 bg-gray-800 border-2 border-dashed border-gray-600 flex flex-col items-center justify-center text-gray-400 font-mono text-center p-4">
+                    <span className="text-3xl font-bold mb-2">✕</span>
+                    <span className="text-sm">[ PREVIEW FOTO RESOLUSI PENUH ]</span>
+                    <span className="text-xs text-gray-500 mt-1">Wireframe Image Placeholder</span>
+                  </div>
+                }
+                errorFallback={
+                  <div className="w-full h-64 bg-[#F5F6F8] flex flex-col items-center justify-center text-[#6D7588] text-center p-6">
+                    <ImageOff className="w-10 h-10 text-[#9AA0A6] mb-2" />
+                    <span className="text-xs font-bold text-[#212121]">
+                      Gambar ulasan gagal dimuat
+                    </span>
+                    <span className="text-[11px] text-[#6D7588] mt-1">
+                      Menampilkan placeholder aman tanpa merusak layout (AC-026)
+                    </span>
+                  </div>
+                }
+              />
             </div>
 
             <div className="p-4 text-xs space-y-2">
@@ -690,6 +837,99 @@ export default function App() {
                 className="w-full bg-[#212121] text-white py-2 rounded-lg font-semibold hover:bg-black transition"
               >
                 Tutup Preview
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ======================================================== */}
+      {/* ERROR STATE MODAL & IMAGE FALLBACK CONTROL (AC-026)      */}
+      {/* ======================================================== */}
+      {showErrorModal && (
+        <div
+          onClick={() => !isRetryingError && setShowErrorModal(false)}
+          className="fixed inset-0 bg-black/75 z-[60] flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-xl max-w-[420px] w-full overflow-hidden shadow-2xl border border-[#E5E7EB]"
+            style={
+              mode === 'wireframe'
+                ? {
+                    filter: 'grayscale(100%) contrast(110%)',
+                    WebkitFilter: 'grayscale(100%) contrast(110%)'
+                  }
+                : {}
+            }
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="error-modal-title"
+          >
+            <div className="p-4 border-b border-[#E5E7EB] flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="w-7 h-7 rounded-full bg-[#FEF2F2] text-[#DC2626] flex items-center justify-center">
+                  <CircleAlert className="w-4 h-4" />
+                </div>
+                <span id="error-modal-title" className="text-sm font-bold text-[#212121]">
+                  Gagal Memuat Data Ulasan
+                </span>
+              </div>
+              <button
+                onClick={() => !isRetryingError && setShowErrorModal(false)}
+                disabled={isRetryingError}
+                className="p-1 rounded hover:bg-gray-100 text-[#6D7588] disabled:opacity-50"
+                title="Tutup (Esc)"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-3 text-xs">
+              <p className="text-[#212121] leading-relaxed">
+                Terjadi kendala sementara saat memuat gambar atau pembaruan daftar ulasan produk{' '}
+                <strong>{productData.name}</strong>.
+              </p>
+
+              <div className="bg-[#F5F6F8] border border-[#E5E7EB] rounded-lg p-3 text-[#6D7588] space-y-1">
+                <p className="font-semibold text-[#212121]">
+                  Status filter & informasi produk Anda tetap aman.
+                </p>
+                <p>
+                  Tekan <strong>Coba Lagi</strong> untuk memulihkan tampilan atau aktifkan simulasi
+                  placeholder gambar rusak di bawah ini.
+                </p>
+              </div>
+
+              <label className="flex items-center justify-between gap-2 p-2.5 rounded-lg border border-[#E5E7EB] cursor-pointer hover:bg-[#F5F6F8] transition select-none">
+                <span className="font-medium text-[#212121] flex items-center gap-1.5">
+                  <ImageOff className="w-4 h-4 text-[#DC2626]" />
+                  Simulasikan Gambar Gagal Dimuat (AC-026)
+                </span>
+                <input
+                  type="checkbox"
+                  checked={simulateImageError}
+                  onChange={(e) => setSimulateImageError(e.target.checked)}
+                  className="w-4 h-4 accent-[#03AC0E] rounded border-[#E5E7EB]"
+                />
+              </label>
+            </div>
+
+            <div className="px-5 pb-5 flex items-center gap-2">
+              <button
+                onClick={() => setShowErrorModal(false)}
+                disabled={isRetryingError}
+                className="flex-1 bg-white border border-[#E5E7EB] text-[#212121] py-2.5 px-4 rounded-lg text-xs font-semibold hover:bg-[#F5F6F8] transition disabled:opacity-50"
+              >
+                Tutup
+              </button>
+              <button
+                onClick={handleRetryError}
+                disabled={isRetryingError}
+                className="flex-1 bg-[#03AC0E] hover:bg-[#008A0A] text-white py-2.5 px-4 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm transition disabled:opacity-70"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${isRetryingError ? 'animate-spin' : ''}`} />
+                <span>{isRetryingError ? 'Memuat ulang...' : 'Coba Lagi'}</span>
               </button>
             </div>
           </div>
