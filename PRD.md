@@ -48,7 +48,7 @@ Target pengguna adalah calon pembeli e-commerce yang mengandalkan ulasan sebelum
 ### 3.1 Product Goals
 1. Mengurangi waktu rata-rata evaluasi ulasan produk (*Time on Task*) hingga minimal 50%.
 2. Meningkatkan *Task Completion Rate* dalam menemukan kelemahan dan foto asli produk hingga $\ge 85\%$.
-3. Menghadirkan antarmuka evaluasi ulasan yang human-centered dan memenuhi skor *System Usability Scale (SUS)* $\ge 70$.
+3. Menghadirkan antarmuka evaluasi ulasan yang human-centered, terstruktur, dan tervalidasi melalui *Usability Testing* serta wawancara pengguna.
 
 ### 3.2 Success Metrics
 | ID | Indikator Keberhasilan | Target |
@@ -56,7 +56,7 @@ Target pengguna adalah calon pembeli e-commerce yang mengandalkan ulasan sebelum
 | **SM-01** | Keberhasilan menemukan ulasan aspek tertentu | $\ge 85\%$ pengguna uji berhasil dalam $\le 20$ detik |
 | **SM-02** | Keberhasilan menemukan ulasan berfoto | $\ge 90\%$ pengguna uji berhasil dalam $\le 10$ detik |
 | **SM-03** | Pemahaman kelebihan & kekurangan via ringkasan | $\ge 85\%$ pengguna uji dapat menyebutkan poin utama secara tepat |
-| **SM-04** | Skor Kemudahan Penggunaan (System Usability Scale) | Skor SUS $\ge 70$ (Grade B+ / Good) |
+| **SM-04** | Tingkat kemudahan penggunaan & kejelasan interaksi (*Usability Testing* & Wawancara) | Mayoritas tugas terselesaikan mandiri dengan tingkat kesalahan rendah serta umpan balik positif pada sesi *Think Aloud* & wawancara |
 
 ---
 
